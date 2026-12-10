@@ -5,7 +5,9 @@ package main
 // (ui/) that poll the "live" resource for levels and meters.
 
 import (
+	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/toolingdev/jadeck/sdk/addon"
 )
@@ -101,6 +103,7 @@ var stateSample = map[string]any{
 	"defaultMeters": []string{"ch:5", "ch:9", "ch:7", "bus:5", "main:1"},
 	"defaultDcas":   []string{"dca:1", "dca:2", "dca:3", "dca:4"},
 	"previewLive":   sampleLive(),
+	"previewSends":  sampleSends(),
 	"mutes": []map[string]any{
 		muteBtn("ch:1", "Pulpit", "#0180ff", false, false), muteBtn("ch:2", "Lectern", "#25c3ff", false, false),
 		muteBtn("ch:3", "Wireless 1", "#01b23e", true, true), muteBtn("ch:4", "Wireless 2", "#01b23e", false, false),
@@ -142,6 +145,62 @@ var stateSample = map[string]any{
 	"soloButtons": []map[string]any{{"id": "clear", "label": "Clear solo", "action": "solo_clear", "tone": "pgm"}},
 	"statusBody":  "<b>Main WING</b> · WING (full size) · firmware 3.1.2<br>Live updates from the console<br>No locks<br>USB: IDLE<br>Meters: on (20 Hz)",
 	"probeReport": "Not run yet. Press “Run probe” (it only reads).",
+}
+
+func sendsFields(faders bool) []addon.Field {
+	f := []addon.Field{
+		{Key: "outputs", Label: "Outputs", Type: addon.FieldOrder, OptionsFrom: "wing.matrices", Default: []string{"mtx:1", "mtx:2", "mtx:3", "mtx:4"},
+			Help: "The matrices to show, in order (e.g. room speakers, livestream, nursery, atrium). Sources appear when their send to one of them is on at the console."},
+		{Key: "meters", Label: "Meters", Type: addon.FieldBool, Default: true},
+	}
+	if faders {
+		f = append(f, addon.Field{Key: "scale", Label: "Fader scale", Type: addon.FieldSelect, Default: "marks", Options: []addon.Option{
+			{Value: "marks", Label: "dB marks"}, {Value: "none", Label: "None"}}})
+	}
+	return f
+}
+
+// sampleSends is what the Mix sends frames draw in the Settings preview.
+func sampleSends() map[string]any {
+	type src struct {
+		id, tag, name, color string
+		l                    float64
+		lv                   []float64 // per output; nil entry = not routed (-999)
+	}
+	outs := []map[string]any{
+		{"id": "mtx:1", "kind": "mtx", "n": 1, "tag": "MTX 1", "name": "FOH", "label": "FOH", "color": "#e0e0e0", "db": 0.0, "l": -12.0, "r": -12.5, "stereo": true},
+		{"id": "mtx:2", "kind": "mtx", "n": 2, "tag": "MTX 2", "name": "LIVESTREAM", "label": "LIVESTREAM", "color": "#e02040", "db": -1.7, "l": -14.0, "r": -14.5, "stereo": true},
+		{"id": "mtx:3", "kind": "mtx", "n": 3, "tag": "MTX 3", "name": "NURSERY", "label": "NURSERY", "color": "#01b23e", "db": -6.0, "l": -22.0},
+		{"id": "mtx:4", "kind": "mtx", "n": 4, "tag": "MTX 4", "name": "ATRIUM", "label": "ATRIUM", "color": "#0180ff", "db": -4.0, "l": -20.0},
+	}
+	srcs := []src{
+		{"main:2", "MAIN 2", "VOCALS", "#e02040", -10, []float64{3.9, 2.0, 1.9, -5.2}},
+		{"bus:3", "BUS 3", "GUITAR", "#f2dd00", -16, []float64{4.0, -1.3, -2.3, -7.4}},
+		{"bus:7", "BUS 7", "KEYS", "#01b23e", -14, []float64{0, 2.4, -2.9, -8}},
+		{"bus:10", "BUS 10", "GTAR BUS", "#ff8000", -18, []float64{-999, 3.5, -9.4, -18.5}},
+		{"bus:4", "BUS 4", "BASS", "#a533ff", -20, []float64{-999, -1.3, -5.7, -14.8}},
+		{"main:3", "MAIN 3", "DRUMS", "#25c3ff", -12, []float64{-999, 3.8, -8.1, -16.8}},
+		{"main:4", "MAIN 4", "TRACKS", "#707070", -40, []float64{0, -1.7, -1.1, -8.2}},
+		{"bus:15", "BUS 15", "FX V", "#ff40c0", -24, []float64{-15, 0, -12.1, -16.1}},
+		{"ch:6", "CH 6", "AUDIENCE", "#707070", -30, []float64{-999, -12, -999, -999}},
+	}
+	rows := []map[string]any{}
+	for _, s := range srcs {
+		k := strings.Split(s.id, ":")
+		sends := []map[string]any{}
+		for i, lv := range s.lv {
+			c := map[string]any{"out": fmt.Sprintf("mtx:%d", i+1), "routed": lv > -998,
+				"path": fmt.Sprintf("/%s/%s/send/MX%d/lvl", k[0], k[1], i+1)}
+			if lv > -998 {
+				c["db"] = lv
+			}
+			sends = append(sends, c)
+		}
+		rows = append(rows, map[string]any{"strip": map[string]any{"id": s.id, "kind": k[0], "tag": s.tag, "name": s.name, "label": s.name,
+			"color": s.color, "l": s.l, "r": s.l - 1}, "sends": sends})
+	}
+	return map[string]any{"ok": true, "connected": true, "transport": "native", "meters": map[string]any{"running": true},
+		"outputs": outs, "sources": rows}
 }
 
 func stripsField(label, from, help string) addon.Field {
@@ -212,6 +271,13 @@ func widgetDefs() []addon.WidgetDef {
 			Description: "LED meters for the strips you pick, with gate and compressor lights.",
 			Size:        &addon.Size{W: 8, H: 6}, MinPx: &addon.Size{W: 160, H: 140}, Sample: stateSample,
 			Fields: []addon.Field{stripsField("Strips", "wing.faders", "Blank = the connection's Meter strips."), tapField}},
+
+		{Kind: addon.KindFrame, Type: "mix_sends", Label: "Mix sends", Entry: "ui/sends.html",
+			Description: "One output at a time (room, stream, nursery…): a fader per source routed there, changing only that output. Then the output's own fader.",
+			Size:        &addon.Size{W: 12, H: 9}, MinPx: &addon.Size{W: 260, H: 260}, Sample: stateSample, Fields: sendsFields(true)},
+		{Kind: addon.KindFrame, Type: "mix_sends_grid", Label: "Mix sends grid", Entry: "ui/sendgrid.html",
+			Description: "Every output at once: each source's level to each output, in 1 dB steps. On a phone held upright, one output at a time.",
+			Size:        &addon.Size{W: 12, H: 10}, MinPx: &addon.Size{W: 260, H: 240}, Sample: stateSample, Fields: sendsFields(false)},
 
 		{Kind: addon.KindSections, Type: "scenes", Label: "Scenes", Description: "The open show's scenes; tap one to load it.",
 			Bind: map[string]any{"sections": "scenes", "action": "scene_go", "param": "index", "current": "sceneCurrent"}, Sample: stateSample},

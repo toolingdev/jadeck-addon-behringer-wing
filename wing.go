@@ -118,6 +118,7 @@ type Wing struct {
 	learned     map[string][]string    // node -> children names (detail.go)
 	detailHot   map[stripRef]time.Time // strips a channel widget shows
 	detailRead  map[stripRef]time.Time // when their detail was last read
+	sendScan    sendScan               // mix sends (sends.go)
 	fxModel     map[int]string         // FX slot -> model seen
 
 	native nativeLink

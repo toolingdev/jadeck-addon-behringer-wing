@@ -19,7 +19,9 @@ var Version = "2.0.1"
 
 func main() { addon.Serve(spec()) }
 
-const changelog = "2.0.1: connects to a real WING (fw 3.1.2), which answers the identity query on its error address and calls itself wing-fullsize. " +
+const changelog = "2.2: Mix sends widgets: change how much of each source goes to one output (room, stream, nursery…) without touching the others, as faders per output or as a grid of 1 dB steps. " +
+	"2.1: widgets use jadeck's shared controls. " +
+	"2.0.1: connects to a real WING (fw 3.1.2), which answers the identity query on its error address and calls itself wing-fullsize. " +
 	"2.0: a full WING control surface. Mutes with the console's names and colours (effective mute shown), " +
 	"faders and DCAs with live LED meters, a meter bridge, mute groups, scenes (list, go, next, previous, by tag), " +
 	"USB recorder (record, stop and new file are press-and-hold, 5 s by default) and player, talkback, clear solo and a console status tile. Widgets pick their own strips and order. " +
@@ -51,6 +53,7 @@ func spec() addon.Spec {
 			"wing.consoles": consoleOptions,
 			"wing.strips":   func() []addon.Option { return stripOptions(nil, true) },
 			"wing.faders":   func() []addon.Option { return stripOptions(nil, false) },
+			"wing.matrices": func() []addon.Option { return matrixOptions(nil) },
 		},
 	}
 }

@@ -54,3 +54,37 @@
 .mstrip .peak { text-align: center; font: 10px var(--font-mono), monospace; letter-spacing: -.5px; color: var(--w-fg-2); white-space: nowrap; }
 .mstrip .tag { text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: var(--w-mute-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
 .mstrip .name { text-align: center; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px 5px; }
+
+/* ------------------------------------------------------------- mix sends */
+.ms-tabs { flex: none; }
+.ms-tabs:empty { display: none; }
+.jk-strip.ms-out { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w-amber) 45%, transparent); }
+.jk-strip.ms-out .jk-num { color: var(--w-amber); }
+.jk-strip.ms-changed .jk-pill { color: var(--w-amber); border-color: color-mix(in srgb, var(--w-amber) 60%, transparent); }
+.ms-grid { flex: 1; min-height: 0; display: grid; gap: 6px 8px; align-content: start; align-items: center; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: 2px; }
+.ms-h { font-size: 12px; font-weight: 700; color: var(--w-fg-2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  position: sticky; top: 0; background: var(--jk-card-bot); padding: 2px 0 4px; z-index: 1; }
+.ms-src { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ms-src i { width: 4px; height: 22px; border-radius: 2px; flex: none; }
+.ms-src .ms-nm { font-size: 13px; font-weight: 600; color: var(--w-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ms-src .ms-tag { font-size: 10px; color: var(--w-dim); white-space: nowrap; flex: none; }
+.ms-src.ms-total .ms-nm { color: var(--w-amber); font-weight: 700; }
+.ms-none { text-align: center; color: var(--w-dim); font-size: 13px; }
+.ms-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); height: var(--jk-tap); min-width: 0;
+  border: 1px solid var(--w-line-2); border-radius: 10px; overflow: hidden; background: var(--jk-btn-bot) linear-gradient(180deg, var(--jk-btn-top), var(--jk-btn-bot)); }
+.ms-step button { all: unset; display: flex; align-items: center; justify-content: center; min-width: 0; cursor: pointer; color: var(--w-fg);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.ms-step .ms-b { font-size: 18px; font-weight: 700; color: var(--w-fg-2); }
+.ms-step .ms-b:active { background: rgb(255 255 255 / .08); }
+.ms-step .ms-v { font: 700 12px var(--font-mono), monospace; white-space: nowrap; overflow: hidden; }
+.ms-step.changed { border-color: var(--w-amber); background: var(--jk-sel-bot) linear-gradient(180deg, var(--jk-sel-top), var(--jk-sel-bot)); }
+.ms-step.changed .ms-v { color: var(--w-amber); }
+.ms-step.ms-total { border-color: color-mix(in srgb, var(--w-amber) 40%, var(--w-line-2)); }
+.ms-step.off { opacity: .55; }
+.ms-step.off button { cursor: default; }
+.ms-step button:focus-visible { outline: 2px solid var(--w-amber); outline-offset: -2px; }
+.ms-grid.small { grid-template-columns: minmax(0, 1fr) minmax(132px, 44%) !important; }
+.ms-grid.small .ms-h { display: none; }
+.ms-hint { flex: none; color: var(--w-dim); font-size: 10px; line-height: 1.3; }
+.ms-h:first-child { background: none; }

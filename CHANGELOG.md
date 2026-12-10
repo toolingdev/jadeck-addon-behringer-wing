@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased
+## 2.2.0
+
+- **Mix sends** and **Mix sends grid** widgets: how much of each source
+  goes to each matrix output (room speakers, livestream, nursery…),
+  changed for one output without touching the others or the channel
+  faders. *Mix sends* shows one output at a time (tabs) as faders, with
+  the output's own fader last; *Mix sends grid* shows every output at
+  once in 1 dB steps (hold to repeat), marks what changed since the page
+  opened (double-tap to put it back), and on a phone held upright shows
+  one output at a time. Sources are found on the console (a send that is
+  on); sends that are off show as "—" and are never switched on from
+  jadeck. No mute buttons on purpose.
+- New resource `sends?outs=mtx:1,mtx:2&meters=1` and option list
+  `wing.matrices`.
+
+## 2.1.0
 
 - **Widgets use jadeck's shared frame kit** (`/api/kit/v1`, needs jadeck
   0.6 or newer): the fader strip, knob, LED meter, buttons, tabs, lock

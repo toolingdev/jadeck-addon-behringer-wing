@@ -126,6 +126,25 @@ func (w *Wing) AddonOptions(ctx context.Context, name string) ([]addon.Option, e
 		return stripOptions(w, true), nil
 	case "wing.faders":
 		return stripOptions(w, false), nil
+	case "wing.matrices":
+		return matrixOptions(w), nil
 	}
 	return nil, nil
+}
+
+// matrixOptions lists the matrices ("wing.matrices"), for the Mix sends
+// widgets' outputs: "MTX 2 · LIVESTREAM" when the console names them.
+func matrixOptions(w *Wing) []addon.Option {
+	out := []addon.Option{}
+	for n := 1; n <= kinds["mtx"].count; n++ {
+		s := stripRef{"mtx", n}
+		lbl := s.Label()
+		if w != nil {
+			if v := w.view(s); v.Name != "" {
+				lbl += " · " + v.Name
+			}
+		}
+		out = append(out, addon.Option{Value: s.ID(), Label: lbl})
+	}
+	return out
 }

@@ -459,6 +459,18 @@ func (w *Wing) Resource(ctx context.Context, p string) (string, []byte, error) {
 			return "application/json", []byte(jsonOf(map[string]any{"ok": false, "connected": false, "error": errOffline.Error()})), nil
 		}
 		return "application/json", []byte(jsonOf(w.fxSlots(ctx, slots))), nil
+	case "sends":
+		outs, err := parseOuts(q.Get("outs"))
+		if err != nil {
+			return "", nil, err
+		}
+		var pick []stripRef
+		for _, part := range strings.Split(q.Get("src"), ",") {
+			if r, err := parseStrip(part); err == nil && strings.TrimSpace(part) != "" && r.Kind != "mtx" && r.Kind != "dca" && r.Kind != "mgrp" && len(pick) < 64 {
+				pick = append(pick, r)
+			}
+		}
+		return "application/json", []byte(jsonOf(w.sends(ctx, outs, pick, q.Get("meters") == "1", q.Get("rescan") == "1"))), nil
 	case "live":
 		withMeters := q.Get("meters") == "1"
 		w.markHot(list)
